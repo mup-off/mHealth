@@ -1,0 +1,18 @@
+# Node
+node_modules/
+
+# Environment
+.env
+
+# Logs
+logs/
+*.log
+
+# Coverage
+coverage/
+
+# Expo
+.expo/
+
+# OS
+.DS_Store
