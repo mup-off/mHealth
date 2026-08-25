@@ -1,8 +1,13 @@
 # Node
 node_modules/
 
+# Build output
+dist/
+build/
+
 # Environment
 .env
+.env.local
 
 # Logs
 logs/
@@ -11,8 +16,20 @@ logs/
 # Coverage
 coverage/
 
-# Expo
+# Expo / React Native
 .expo/
+mobile/.expo/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
 
 # OS
 .DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

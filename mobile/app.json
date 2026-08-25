@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "mHealth",
+    "slug": "mhealth",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "mhealth",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0d9488"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mhealth.rw"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0d9488"
+      },
+      "package": "com.mhealth.rw"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
