@@ -53,6 +53,13 @@ npm run dev
 
 Health check: `GET http://localhost:5000/api/health`
 
+### Developer checklist
+
+- Copy `.env.example` to `.env` and set `DB_PASSWORD`.
+- Ensure local PostgreSQL is running and a database `mubyeyidb` exists.
+- Run `cd backend && npm ci && npm run db:migrate && npm run dev` to start the API.
+- Start the Expo app with `cd mobile && npm ci && npm start`. Use your machine IP for `EXPO_PUBLIC_API_URL` when testing on device.
+
 ### 3. Start the mobile app
 
 ```bash
