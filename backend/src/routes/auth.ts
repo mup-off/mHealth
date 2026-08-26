@@ -6,12 +6,14 @@ import { AuthUser } from "../types/auth";
 
 export const authRouter = Router();
 
-function toUser(row: { id: string; full_name: string; phone: string; preferred_language: string }): AuthUser {
+function toUser(row: { id: string; full_name: string; phone: string; preferred_language: string; username?: string; role?: "user" | "admin" }): AuthUser {
     return {
         id: row.id,
         fullName: row.full_name,
         phone: row.phone,
         preferredLanguage: row.preferred_language,
+        username: row.username,
+        role: row.role ?? "user",
     };
 }
 
@@ -51,13 +53,13 @@ authRouter.post("/login", async (req, res) => {
     }
 
     const { rows } = await pool.query(
-        `SELECT id, full_name, phone, preferred_language, password_hash
-     FROM users WHERE phone = $1`,
+        `SELECT id, full_name, phone, preferred_language, username, role, password_hash
+    FROM users WHERE phone = $1 OR username = $1`,
         [phone.trim()]
     );
     const row = rows[0];
     if (!row?.password_hash || !(await bcrypt.compare(password, row.password_hash))) {
-        res.status(401).json({ error: "Invalid phone or password" });
+        res.status(401).json({ error: "Invalid username, phone, or password" });
         return;
     }
 

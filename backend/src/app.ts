@@ -5,6 +5,7 @@ import { authRouter } from "./routes/auth";
 import { usersRouter } from "./routes/users";
 import { healthTipsRouter } from "./routes/healthTips";
 import { pregnanciesRouter } from "./routes/pregnancies";
+import { adminRouter } from "./routes/admin";
 
 export function createApp() {
   const app = express();
@@ -21,6 +22,7 @@ export function createApp() {
   app.use("/api/users", usersRouter);
   app.use("/api/health-tips", healthTipsRouter);
   app.use("/api/pregnancies", pregnanciesRouter);
+  app.use("/api/admin", adminRouter);
 
   return app;
 }

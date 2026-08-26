@@ -5,6 +5,8 @@ export type AuthUser = {
     fullName: string;
     phone: string;
     preferredLanguage: string;
+    username?: string;
+    role: "user" | "admin";
 };
 
 export type AuthRequest = Request & {
