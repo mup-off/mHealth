@@ -9,5 +9,8 @@ export const API_URL =
 
 export const API_ENDPOINTS = {
   health: `${API_URL}/api/health`,
+  login: `${API_URL}/api/auth/login`,
+  register: `${API_URL}/api/auth/register`,
+  profile: `${API_URL}/api/users/me`,
   root: API_URL,
 } as const;

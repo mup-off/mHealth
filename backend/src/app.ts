@@ -1,6 +1,8 @@
 import cors from "cors";
 import express from "express";
 import { healthRouter } from "./routes/health";
+import { authRouter } from "./routes/auth";
+import { usersRouter } from "./routes/users";
 
 export function createApp() {
   const app = express();
@@ -13,6 +15,8 @@ export function createApp() {
   });
 
   app.use("/api/health", healthRouter);
+  app.use("/api/auth", authRouter);
+  app.use("/api/users", usersRouter);
 
   return app;
 }

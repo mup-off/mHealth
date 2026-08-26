@@ -93,6 +93,18 @@ Uses the same `.env` values for `DB_NAME`, `DB_USER`, and `DB_PASSWORD`.
 | GET | `/` | API welcome message |
 | GET | `/api/health` | Service + database connectivity check |
 
+## Phase 1 Status
+
+Phase 1 authentication is implemented:
+
+- `002_auth_users.sql` adds password storage to the existing users table.
+- `POST /api/auth/register` creates an account and returns a JWT.
+- `POST /api/auth/login` verifies the phone and bcrypt password.
+- `GET /api/users/me` returns the authenticated user's read-only profile.
+- The mobile app provides splash, login, registration, secure token storage, profile, and sign out screens.
+
+Demo: register a new user, sign in, and view the profile screen.
+
 ## Next Phases
 
 - **Phase 1**: User registration & authentication (JWT)

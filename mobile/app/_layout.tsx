@@ -7,11 +7,17 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <Stack
         screenOptions={{
+          headerShown: false,
           headerStyle: { backgroundColor: "#0d9488" },
           headerTintColor: "#fff",
           headerTitleStyle: { fontWeight: "600" },
         }}
-      />
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="login" />
+        <Stack.Screen name="register" />
+        <Stack.Screen name="profile" />
+      </Stack>
     </>
   );
 }

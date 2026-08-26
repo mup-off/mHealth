@@ -53,6 +53,16 @@ npm run dev
 
 Health check: `GET http://localhost:5000/api/health`
 
+### Phase 1 demo
+
+After the backend is running and the mobile app is open:
+
+1. Tap **Create an account** and register with a name, phone number, and password of at least 8 characters.
+2. The app stores the JWT securely and opens the read-only profile screen.
+3. Sign out, sign in again, and confirm the profile loads.
+
+Phase 1 API endpoints are `POST /api/auth/register`, `POST /api/auth/login`, and protected `GET /api/users/me`.
+
 ### Developer checklist
 
 - Copy `.env.example` to `.env` and set `DB_PASSWORD`.
