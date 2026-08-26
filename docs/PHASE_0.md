@@ -105,6 +105,18 @@ Phase 1 authentication is implemented:
 
 Demo: register a new user, sign in, and view the profile screen.
 
+## Phase 2 Status
+
+Phase 2 pregnancy tracking and health tips are implemented:
+
+- `003_health_tips.sql` creates `health_tips`, indexes its filters, and seeds 40 weeks across four categories in English and Kinyarwanda.
+- `GET /api/health-tips` supports `week`, `category`, and `language` filters.
+- Authenticated `GET/PUT /api/pregnancies/current` stores and reads pregnancy dates.
+- Mobile dashboard, tracker, and health tips screens are available after login.
+- Static dashboard, tracker, and tips UI strings support English/Kinyarwanda switching.
+
+Demo: sign in, save pregnancy dates, view the current week on the dashboard, and filter health tips.
+
 ## Next Phases
 
 - **Phase 1**: User registration & authentication (JWT)

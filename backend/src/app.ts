@@ -3,6 +3,8 @@ import express from "express";
 import { healthRouter } from "./routes/health";
 import { authRouter } from "./routes/auth";
 import { usersRouter } from "./routes/users";
+import { healthTipsRouter } from "./routes/healthTips";
+import { pregnanciesRouter } from "./routes/pregnancies";
 
 export function createApp() {
   const app = express();
@@ -17,6 +19,8 @@ export function createApp() {
   app.use("/api/health", healthRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/users", usersRouter);
+  app.use("/api/health-tips", healthTipsRouter);
+  app.use("/api/pregnancies", pregnanciesRouter);
 
   return app;
 }

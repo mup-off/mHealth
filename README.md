@@ -63,6 +63,12 @@ After the backend is running and the mobile app is open:
 
 Phase 1 API endpoints are `POST /api/auth/register`, `POST /api/auth/login`, and protected `GET /api/users/me`.
 
+### Phase 2 demo
+
+After signing in, the dashboard shows the current pregnancy week. Use **Pregnancy tracker** to save the first day of the last period or expected due date, then open **Health tips** to filter advice by week, topic, and English/Kinyarwanda language.
+
+Phase 2 API endpoints are protected `GET/PUT /api/pregnancies/current` and public `GET /api/health-tips?week=12&category=nutrition&language=en`.
+
 ### Developer checklist
 
 - Copy `.env.example` to `.env` and set `DB_PASSWORD`.

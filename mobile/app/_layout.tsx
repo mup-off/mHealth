@@ -17,6 +17,9 @@ export default function RootLayout() {
         <Stack.Screen name="login" />
         <Stack.Screen name="register" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="home" />
+        <Stack.Screen name="tracker" />
+        <Stack.Screen name="tips" />
       </Stack>
     </>
   );

@@ -5,7 +5,7 @@ import { authStorage } from "../src/auth/storage";
 
 export default function SplashScreen() {
   useEffect(() => {
-    authStorage.getToken().then((token) => router.replace(token ? "/profile" : "/login"));
+    authStorage.getToken().then((token) => router.replace(token ? "/home" : "/login"));
   }, []);
 
   return <View style={styles.container}><Text style={styles.title}>mHealth</Text><Text style={styles.subtitle}>Maternal care, close at hand</Text><ActivityIndicator color="#0d9488" size="large" /></View>;
