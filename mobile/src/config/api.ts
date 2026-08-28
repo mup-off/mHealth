@@ -14,5 +14,6 @@ export const API_ENDPOINTS = {
   profile: `${API_URL}/api/users/me`,
   pregnancy: `${API_URL}/api/pregnancies/current`,
   tips: `${API_URL}/api/health-tips`,
+  adminOverview: `${API_URL}/api/admin/overview`,
   root: API_URL,
 } as const;

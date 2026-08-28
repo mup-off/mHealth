@@ -26,7 +26,7 @@ export default function LoginScreen() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Unable to sign in");
       await authStorage.setToken(data.token);
-      router.replace("/home");
+      router.replace(data.user?.role === "admin" ? "/admin" : "/home");
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to sign in"); }
     finally { setLoading(false); }
   }
@@ -39,7 +39,7 @@ export default function LoginScreen() {
     <View style={styles.form}>
       <View style={styles.brandMark}><Text style={styles.brandText}>mHealth</Text><Text style={styles.brandDot}> • MATERNAL CARE</Text></View>
       <Text style={styles.title}>Welcome back</Text><Text style={styles.subtitle}>Sign in to your mHealth account</Text>
-      <TextInput style={styles.input} placeholder="Phone number" placeholderTextColor="#64748b" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+      <TextInput style={styles.input} placeholder="Phone number or username" placeholderTextColor="#64748b" value={phone} onChangeText={setPhone} autoCapitalize="none" />
       <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#64748b" value={password} onChangeText={setPassword} secureTextEntry />
       {error && <Text style={styles.error}>{error}</Text>}
       <Pressable style={styles.button} onPress={login} disabled={loading}>{loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Sign in</Text>}</Pressable>

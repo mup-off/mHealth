@@ -20,6 +20,7 @@ export default function RootLayout() {
         <Stack.Screen name="home" />
         <Stack.Screen name="tracker" />
         <Stack.Screen name="tips" />
+        <Stack.Screen name="admin" />
       </Stack>
     </>
   );

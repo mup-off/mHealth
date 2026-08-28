@@ -5,7 +5,11 @@ import { authStorage } from "../src/auth/storage";
 
 export default function SplashScreen() {
   useEffect(() => {
-    authStorage.getToken().then((token) => router.replace(token ? "/home" : "/login"));
+    authStorage.getToken().then(async (token) => {
+      if (!token) { router.replace("/login"); return; }
+      try { const payload = JSON.parse(atob(token.split(".")[1])); router.replace(payload.user?.role === "admin" ? "/admin" : "/home"); }
+      catch { router.replace("/login"); }
+    });
   }, []);
 
   return <View style={styles.container}><Text style={styles.title}>mHealth</Text><Text style={styles.subtitle}>Maternal care, close at hand</Text><ActivityIndicator color="#0d9488" size="large" /></View>;
