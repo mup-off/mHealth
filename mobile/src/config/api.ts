@@ -15,5 +15,8 @@ export const API_ENDPOINTS = {
   pregnancy: `${API_URL}/api/pregnancies/current`,
   tips: `${API_URL}/api/health-tips`,
   adminOverview: `${API_URL}/api/admin/overview`,
+  adminHealthWorkers: `${API_URL}/api/admin/health-workers`,
+  appointments: `${API_URL}/api/appointments`,
+  mothers: `${API_URL}/api/users/mothers`,
   root: API_URL,
 } as const;

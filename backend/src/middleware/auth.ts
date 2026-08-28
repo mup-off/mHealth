@@ -33,3 +33,11 @@ export function requireAdmin(req: AuthRequest, res: Response, next: NextFunction
     }
     next();
 }
+
+export function requireHealthWorker(req: AuthRequest, res: Response, next: NextFunction) {
+    if (req.user?.role !== "health_worker" && req.user?.role !== "admin") {
+        res.status(403).json({ error: "Health worker access required" });
+        return;
+    }
+    next();
+}

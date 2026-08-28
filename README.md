@@ -69,6 +69,12 @@ After signing in, the dashboard shows the current pregnancy week. Use **Pregnanc
 
 Phase 2 API endpoints are protected `GET/PUT /api/pregnancies/current` and public `GET /api/health-tips?week=12&category=nutrition&language=en`.
 
+### Phase 3 demo
+
+Phase 3 adds health-worker-managed ANC appointments and visit records. Health workers sign in with a `health_worker` role, schedule a visit using a mother's ID and an ISO date such as `2026-09-01T09:00:00Z`, then update its status. Mothers can view appointment details and receive a local reminder 24 hours before a future visit after granting notification permission.
+
+Phase 3 API endpoints include protected `GET /api/appointments`, `GET /api/appointments/:id`, worker-only `POST /api/appointments`, `PATCH /api/appointments/:id`, `POST /api/appointments/:id/visits`, and worker-only `GET /api/users/mothers`.
+
 ### Developer checklist
 
 - Copy `.env.example` to `.env` and set `DB_PASSWORD`.

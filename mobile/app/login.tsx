@@ -27,7 +27,7 @@ export default function LoginScreen() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Unable to sign in");
       await authStorage.setToken(data.token);
-      router.replace(data.user?.role === "admin" ? "/admin" : "/home");
+      router.replace(data.user?.role === "admin" ? "/admin" : data.user?.role === "health_worker" ? "/worker" : "/home");
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to sign in"); }
     finally { setLoading(false); }
   }

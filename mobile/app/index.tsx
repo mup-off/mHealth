@@ -8,7 +8,7 @@ export default function SplashScreen() {
   useEffect(() => {
     authStorage.getToken().then(async (token) => {
       if (!token) { router.replace("/login"); return; }
-      try { const payload = JSON.parse(atob(token.split(".")[1])); router.replace(payload.user?.role === "admin" ? "/admin" : "/home"); }
+      try { const payload = JSON.parse(atob(token.split(".")[1])); router.replace(payload.user?.role === "admin" ? "/admin" : payload.user?.role === "health_worker" ? "/worker" : "/home"); }
       catch { router.replace("/login"); }
     });
   }, []);

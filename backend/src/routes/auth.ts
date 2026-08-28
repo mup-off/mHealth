@@ -6,7 +6,7 @@ import { AuthUser } from "../types/auth";
 
 export const authRouter = Router();
 
-function toUser(row: { id: string; full_name: string; phone: string; preferred_language: string; username?: string; role?: "user" | "admin" }): AuthUser {
+function toUser(row: { id: string; full_name: string; phone: string; preferred_language: string; username?: string; role?: "user" | "health_worker" | "admin" }): AuthUser {
     return {
         id: row.id,
         fullName: row.full_name,

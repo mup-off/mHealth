@@ -6,7 +6,7 @@ export type AuthUser = {
     phone: string;
     preferredLanguage: string;
     username?: string;
-    role: "user" | "admin";
+    role: "user" | "health_worker" | "admin";
 };
 
 export type AuthRequest = Request & {
