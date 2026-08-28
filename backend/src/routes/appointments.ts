@@ -15,7 +15,8 @@ appointmentsRouter.get("/", async (req: AuthRequest, res) => {
         const isWorker = req.user?.role === "health_worker" || req.user?.role === "admin";
         const { rows } = await pool.query(
             `SELECT ${appointmentFields} FROM appointments a JOIN users u ON u.id = a.mother_id
-             WHERE ${isWorker ? "a.health_worker_id = $1 OR a.health_worker_id IS NULL" : "a.mother_id = $1"}
+             LEFT JOIN mother_health_workers mhw ON mhw.mother_id = a.mother_id
+             WHERE ${isWorker ? "a.health_worker_id = $1 OR (a.health_worker_id IS NULL AND mhw.health_worker_id = $1)" : "a.mother_id = $1"}
              ORDER BY a.scheduled_at ASC`,
             [req.user?.id]
         );

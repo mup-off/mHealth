@@ -9,10 +9,14 @@ usersRouter.get("/me", requireAuth, (req: AuthRequest, res) => {
     res.json({ user: req.user });
 });
 
-usersRouter.get("/mothers", requireAuth, requireHealthWorker, async (_req, res) => {
+usersRouter.get("/mothers", requireAuth, requireHealthWorker, async (req: AuthRequest, res) => {
     try {
         const { rows } = await pool.query(
-            `SELECT id, full_name AS "fullName", phone FROM users WHERE role = 'user' ORDER BY full_name`
+            `SELECT u.id, u.full_name AS "fullName", u.phone FROM users u
+                 LEFT JOIN mother_health_workers mhw ON mhw.mother_id = u.id
+                 WHERE u.role = 'user' AND ($1 = 'admin' OR mhw.health_worker_id = $2)
+                 ORDER BY u.full_name`,
+            [req.user?.role, req.user?.id]
         );
         res.json({ users: rows });
     } catch {

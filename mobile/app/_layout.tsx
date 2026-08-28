@@ -24,6 +24,7 @@ export default function RootLayout() {
         <Stack.Screen name="appointments" />
         <Stack.Screen name="appointment" />
         <Stack.Screen name="worker" />
+        <Stack.Screen name="assignments" />
       </Stack>
     </>
   );

@@ -16,6 +16,8 @@ export const API_ENDPOINTS = {
   tips: `${API_URL}/api/health-tips`,
   adminOverview: `${API_URL}/api/admin/overview`,
   adminHealthWorkers: `${API_URL}/api/admin/health-workers`,
+  adminAssignmentOptions: `${API_URL}/api/admin/assignment-options`,
+  adminAssignments: `${API_URL}/api/admin/assignments`,
   appointments: `${API_URL}/api/appointments`,
   mothers: `${API_URL}/api/users/mothers`,
   root: API_URL,

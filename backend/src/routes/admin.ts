@@ -2,6 +2,7 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { pool } from "../config/db";
 import { requireAdmin, requireAuth } from "../middleware/auth";
+import { AuthRequest } from "../types/auth";
 
 export const adminRouter = Router();
 adminRouter.use(requireAuth, requireAdmin);
@@ -53,5 +54,46 @@ adminRouter.post("/health-workers", async (req, res) => {
             return;
         }
         res.status(500).json({ error: "Unable to create health worker" });
+    }
+});
+
+adminRouter.get("/assignment-options", async (_req, res) => {
+    try {
+        const [workers, mothers] = await Promise.all([
+            pool.query(`SELECT id, full_name AS "fullName" FROM users WHERE role = 'health_worker' ORDER BY full_name`),
+            pool.query(`SELECT u.id, u.full_name AS "fullName", u.phone, mhw.health_worker_id AS "healthWorkerId", hw.full_name AS "healthWorkerName"
+                        FROM users u LEFT JOIN mother_health_workers mhw ON mhw.mother_id = u.id
+                        LEFT JOIN users hw ON hw.id = mhw.health_worker_id
+                        WHERE u.role = 'user' ORDER BY u.full_name`),
+        ]);
+        res.json({ workers: workers.rows, mothers: mothers.rows });
+    } catch {
+        res.status(500).json({ error: "Unable to load assignment options" });
+    }
+});
+
+adminRouter.put("/assignments/:motherId", async (req: AuthRequest, res) => {
+    const { healthWorkerId } = req.body ?? {};
+    if (typeof healthWorkerId !== "string" || !healthWorkerId) {
+        res.status(400).json({ error: "healthWorkerId is required" });
+        return;
+    }
+    try {
+        const { rows } = await pool.query(
+            `INSERT INTO mother_health_workers (mother_id, health_worker_id, assigned_by)
+             SELECT $1, worker.id, $3 FROM users worker
+             WHERE worker.id = $2 AND worker.role = 'health_worker'
+             ON CONFLICT (mother_id) DO UPDATE SET health_worker_id = EXCLUDED.health_worker_id,
+               assigned_at = NOW(), assigned_by = EXCLUDED.assigned_by
+             RETURNING mother_id AS "motherId", health_worker_id AS "healthWorkerId"`,
+            [req.params.motherId, healthWorkerId, req.user?.id]
+        );
+        if (!rows[0]) {
+            res.status(400).json({ error: "Mother or health worker not found" });
+            return;
+        }
+        res.json({ assignment: rows[0] });
+    } catch {
+        res.status(400).json({ error: "Unable to assign mother" });
     }
 });
