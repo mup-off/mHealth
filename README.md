@@ -75,13 +75,6 @@ Phase 3 adds health-worker-managed ANC appointments and visit records. Health wo
 
 Phase 3 API endpoints include protected `GET /api/appointments`, `GET /api/appointments/:id`, worker-only `POST /api/appointments`, `PATCH /api/appointments/:id`, `POST /api/appointments/:id/visits`, and worker-only `GET /api/users/mothers`.
 
-### Developer checklist
-
-- Copy `.env.example` to `.env` and set `DB_PASSWORD`.
-- Ensure local PostgreSQL is running and a database `mubyeyidb` exists.
-- Run `cd backend && npm ci && npm run db:migrate && npm run dev` to start the API.
-- Start the Expo app with `cd mobile && npm ci && npm start`. Use your machine IP for `EXPO_PUBLIC_API_URL` when testing on device.
-
 ### 3. Start the mobile app
 
 ```bash
@@ -90,11 +83,7 @@ npm install
 npm start
 ```
 
-### Optional: PostgreSQL with Docker
 
-```bash
-docker compose up -d
-```
 
 ## Phase 0 Status
 
