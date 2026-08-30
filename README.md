@@ -32,26 +32,6 @@ docs/      → Project documentation
 - PostgreSQL 14+ (or Docker)
 - npm
 
-### 1. Clone & configure
-
-```bash
-git clone https://github.com/mup-off/mHealth.git
-cd mHealth
-cp .env.example .env
-```
-
-Edit `.env` with your PostgreSQL credentials (`DB_USER`, `DB_PASSWORD`, etc.).
-
-### 2. Start the API
-
-```bash
-cd backend
-npm install
-npm run db:migrate
-npm run dev
-```
-
-Health check: `GET http://localhost:5000/api/health`
 
 ### Phase 1 demo
 
