@@ -36,12 +36,6 @@ export default function AdminScreen() {
   const [users, setUsers] = useState<UserActivity[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [workerName, setWorkerName] = useState("");
-  const [workerPhone, setWorkerPhone] = useState("");
-  const [workerUsername, setWorkerUsername] = useState("");
-  const [workerPassword, setWorkerPassword] = useState("");
-  const [workerMessage, setWorkerMessage] = useState("");
-
   useEffect(() => {
     authenticatedFetch(API_ENDPOINTS.adminOverview)
       .then(async (response) => {
@@ -74,32 +68,6 @@ export default function AdminScreen() {
       year: "numeric",
     });
 
-  async function createWorker() {
-    setWorkerMessage("");
-    const response = await authenticatedFetch(
-      API_ENDPOINTS.adminHealthWorkers,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          fullName: workerName,
-          phone: workerPhone,
-          username: workerUsername || undefined,
-          password: workerPassword,
-        }),
-      },
-    );
-    const data = await response.json();
-    if (!response.ok) {
-      setWorkerMessage(data.error ?? "Unable to create health worker");
-      return;
-    }
-    setWorkerMessage("Health worker account created");
-    setWorkerName("");
-    setWorkerPhone("");
-    setWorkerUsername("");
-    setWorkerPassword("");
-  }
-
   async function signOut() {
     await authStorage.clearToken();
     router.replace("/login");
@@ -127,41 +95,15 @@ export default function AdminScreen() {
           Assign mothers to health workers
         </Text>
       </Pressable>
-      <View style={styles.workerForm}>
+      <Pressable
+        style={styles.workerCard}
+        onPress={() => router.push("/register-worker")}
+      >
         <Text style={styles.sectionTitle}>Register health worker</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Full name"
-          value={workerName}
-          onChangeText={setWorkerName}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Phone"
-          value={workerPhone}
-          onChangeText={setWorkerPhone}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Username (optional)"
-          value={workerUsername}
-          onChangeText={setWorkerUsername}
-          autoCapitalize="none"
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Password (8+ characters)"
-          value={workerPassword}
-          onChangeText={setWorkerPassword}
-          secureTextEntry
-        />
-        <Pressable style={styles.workerButton} onPress={createWorker}>
-          <Text style={styles.workerButtonText}>Create worker account</Text>
-        </Pressable>
-        {workerMessage && (
-          <Text style={styles.workerMessage}>{workerMessage}</Text>
-        )}
-      </View>
+        <Text style={styles.workerCardText}>
+          Create a new health worker account and assign them to mothers.
+        </Text>
+      </Pressable>
       {error && <Text style={styles.error}>{error}</Text>}
       {!stats && !error ? (
         <ActivityIndicator color="#0d9488" />
@@ -244,28 +186,18 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   assignmentLinkText: { color: "#0f766e", fontWeight: "700" },
-  workerForm: {
+  workerCard: {
     backgroundColor: "#fff",
     borderWidth: 1,
     borderColor: "#d7e8e4",
     padding: 18,
     marginBottom: 24,
   },
-  input: {
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#cbded9",
-    padding: 13,
-    fontSize: 15,
-    marginBottom: 10,
+  workerCardText: {
+    color: "#475569",
+    marginTop: 6,
+    lineHeight: 20,
   },
-  workerButton: {
-    backgroundColor: "#0d9488",
-    padding: 14,
-    alignItems: "center",
-  },
-  workerButtonText: { color: "#fff", fontWeight: "700" },
-  workerMessage: { color: "#0f766e", marginTop: 12 },
   stats: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 24 },
   stat: {
     backgroundColor: "#fff",

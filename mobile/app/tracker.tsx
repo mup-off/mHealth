@@ -50,6 +50,7 @@ export default function TrackerScreen() {
   const [due, setDue] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [locked, setLocked] = useState(false);
   const text = strings(language);
   useEffect(() => {
     authenticatedFetch(API_ENDPOINTS.pregnancy)
@@ -58,16 +59,18 @@ export default function TrackerScreen() {
         if (data.pregnancy) {
           setLmp(data.pregnancy.lastMenstrualPeriod ?? "");
           setDue(data.pregnancy.expectedDueDate ?? "");
+          setLocked(true);
         }
       })
       .finally(() => setLoading(false));
   }, []);
   function updateLastPeriod(value: string) {
+    if (locked) return;
     setLmp(value);
     setDue(calculateDueDate(value));
   }
   function handleNativeDateChange(event: DateTimePickerEvent, date?: Date) {
-    if (event.type === "set" && date) updateLastPeriod(dateToValue(date));
+    if (!locked && event.type === "set" && date) updateLastPeriod(dateToValue(date));
   }
   async function save() {
     setMessage("");
@@ -79,6 +82,7 @@ export default function TrackerScreen() {
       }),
     });
     const data = await response.json();
+    if (response.ok) setLocked(true);
     setMessage(response.ok ? text.saved : (data.error ?? text.retry));
   }
   if (loading)
@@ -104,6 +108,7 @@ export default function TrackerScreen() {
           aria-label={text.lastPeriod}
           value={lmp}
           onChange={(event) => updateLastPeriod(event.currentTarget.value)}
+          disabled={locked}
           style={webInputStyle}
         />
       ) : (
@@ -112,6 +117,7 @@ export default function TrackerScreen() {
           mode="date"
           maximumDate={new Date()}
           onChange={handleNativeDateChange}
+          disabled={locked}
         />
       )}
       <Text style={styles.selectedDate}>{lmp || "YYYY-MM-DD"}</Text>
@@ -122,8 +128,8 @@ export default function TrackerScreen() {
         value={due}
         editable={false}
       />
-      <Pressable style={styles.button} onPress={save}>
-        <Text style={styles.buttonText}>{text.save}</Text>
+      <Pressable style={[styles.button, locked && styles.disabledButton]} onPress={save} disabled={locked}>
+        <Text style={styles.buttonText}>{locked ? "Dates saved" : text.save}</Text>
       </Pressable>
       {message && <Text style={styles.message}>{message}</Text>}
     </View>
@@ -183,6 +189,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 8,
   },
+  disabledButton: { backgroundColor: "#94a3b8" },
   buttonText: { color: "#fff", fontWeight: "700" },
   message: { color: "#0f766e", marginTop: 16 },
 });

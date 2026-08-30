@@ -94,6 +94,17 @@ export default function WorkerScreen() {
     await load();
   }
 
+  function getAvailableActions(status: string) {
+    const allowedByStatus: Record<string, string[]> = {
+      scheduled: ["confirmed", "cancelled"],
+      confirmed: ["completed", "cancelled"],
+      completed: [],
+      cancelled: [],
+    };
+
+    return allowedByStatus[status] ?? [];
+  }
+
   async function updateStatus(id: string, status: string) {
     setMessage("");
     const response = await authenticatedFetch(
@@ -225,33 +236,45 @@ export default function WorkerScreen() {
       )}
       {message && <Text style={styles.message}>{message}</Text>}
       <Text style={styles.section}>Scheduled visits</Text>
-      {appointments.map((appointment) => (
-        <View style={styles.card} key={appointment.id}>
-          <Text style={styles.purpose}>{appointment.purpose}</Text>
-          <Text style={styles.meta}>
-            {appointment.motherName} ·{" "}
-            {new Date(appointment.scheduledAt).toLocaleString()}
-          </Text>
-          <Text style={styles.status}>{appointment.status}</Text>
-          <View style={styles.actions}>
-            <Pressable
-              onPress={() => updateStatus(appointment.id, "confirmed")}
-            >
-              <Text style={styles.action}>Confirm</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => updateStatus(appointment.id, "completed")}
-            >
-              <Text style={styles.action}>Complete</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => updateStatus(appointment.id, "cancelled")}
-            >
-              <Text style={styles.cancel}>Cancel</Text>
-            </Pressable>
+      {appointments.map((appointment) => {
+        const availableActions = getAvailableActions(appointment.status);
+
+        return (
+          <View style={styles.card} key={appointment.id}>
+            <Text style={styles.purpose}>{appointment.purpose}</Text>
+            <Text style={styles.meta}>
+              {appointment.motherName} ·{" "}
+              {new Date(appointment.scheduledAt).toLocaleString()}
+            </Text>
+            <Text style={styles.status}>{appointment.status}</Text>
+            {availableActions.length > 0 && (
+              <View style={styles.actions}>
+                {availableActions.includes("confirmed") && (
+                  <Pressable
+                    onPress={() => updateStatus(appointment.id, "confirmed")}
+                  >
+                    <Text style={styles.action}>Confirm</Text>
+                  </Pressable>
+                )}
+                {availableActions.includes("completed") && (
+                  <Pressable
+                    onPress={() => updateStatus(appointment.id, "completed")}
+                  >
+                    <Text style={styles.action}>Complete</Text>
+                  </Pressable>
+                )}
+                {availableActions.includes("cancelled") && (
+                  <Pressable
+                    onPress={() => updateStatus(appointment.id, "cancelled")}
+                  >
+                    <Text style={styles.cancel}>Cancel</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
           </View>
-        </View>
-      ))}
+        );
+      })}
     </ScrollView>
   );
 }
