@@ -78,32 +78,37 @@ export default function AdminScreen() {
       <View style={styles.header}>
         <View>
           <BrandLogo />
-          <Text style={styles.title}>Activity overview</Text>
-          <Text style={styles.subtitle}>
-            A live view of every member account
-          </Text>
         </View>
         <Pressable onPress={signOut}>
           <Text style={styles.signOut}>Sign out</Text>
         </Pressable>
       </View>
-      <Pressable
-        style={styles.assignmentLink}
-        onPress={() => router.push("/assignments")}
-      >
-        <Text style={styles.assignmentLinkText}>
-          Assign mothers to health workers
-        </Text>
-      </Pressable>
-      <Pressable
-        style={styles.workerCard}
-        onPress={() => router.push("/register-worker")}
-      >
-        <Text style={styles.sectionTitle}>Register health worker</Text>
-        <Text style={styles.workerCardText}>
-          Create a new health worker account and assign them to mothers.
-        </Text>
-      </Pressable>
+      <View style={styles.actionStack}>
+        <Pressable
+          style={[styles.assignmentLink, styles.actionCard]}
+          onPress={() => router.push("/assignments")}
+        >
+          <Text style={styles.assignmentLinkText}>
+            Assign mothers to health workers
+          </Text>
+          <Text style={styles.assignmentLinkSubtext}>
+            Match mothers with the right health worker for follow-up care.
+          </Text>
+        </Pressable>
+        <Pressable
+          style={[styles.workerCard, styles.actionCard]}
+          onPress={() => router.push("/register-worker")}
+        >
+          <Text style={styles.sectionTitle}>Register health worker</Text>
+          <Text style={styles.workerCardText}>
+            Create a new health worker account and assign them to mothers.
+          </Text>
+        </Pressable>
+      </View>
+      <View style={styles.overviewHeader}>
+        <Text style={styles.title}>Activity overview</Text>
+        <Text style={styles.subtitle}>A live view of every member account</Text>
+      </View>
       {error && <Text style={styles.error}>{error}</Text>}
       {!stats && !error ? (
         <ActivityIndicator color="#0d9488" />
@@ -178,20 +183,36 @@ const styles = StyleSheet.create({
   title: { color: "#123b3a", fontSize: 30, fontWeight: "800", marginTop: 10 },
   subtitle: { color: "#64748b", marginTop: 5 },
   signOut: { color: "#b45309", fontWeight: "700", paddingTop: 8 },
+  actionStack: {
+    width: "100%",
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 24,
+  },
+  overviewHeader: {
+    marginBottom: 18,
+  },
+  actionCard: {
+    flex: 1,
+    minWidth: 0,
+  },
   assignmentLink: {
     backgroundColor: "#ccfbf1",
     borderWidth: 1,
     borderColor: "#99f6e4",
     padding: 14,
-    marginBottom: 24,
   },
   assignmentLinkText: { color: "#0f766e", fontWeight: "700" },
+  assignmentLinkSubtext: {
+    color: "#475569",
+    marginTop: 6,
+    lineHeight: 20,
+  },
   workerCard: {
     backgroundColor: "#fff",
     borderWidth: 1,
     borderColor: "#d7e8e4",
     padding: 18,
-    marginBottom: 24,
   },
   workerCardText: {
     color: "#475569",

@@ -20,10 +20,12 @@ import { BrandLogo } from "../src/BrandLogo";
 type Mother = { id: string; fullName: string; phone: string };
 type Appointment = {
   id: string;
+  motherId: string;
   motherName: string;
   scheduledAt: string;
   purpose: string;
   status: string;
+  notes?: string;
 };
 
 export default function WorkerScreen() {
@@ -59,6 +61,20 @@ export default function WorkerScreen() {
   useEffect(() => {
     load().catch((err) => setMessage(err.message));
   }, []);
+
+  const selectedMotherAppointments = selectedMother
+    ? appointments
+        .filter((appointment) => appointment.motherId === selectedMother.id)
+        .sort(
+          (a, b) =>
+            new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime(),
+        )
+    : [];
+
+  const nextMotherAppointment = selectedMotherAppointments.find(
+    (appointment) =>
+      appointment.status !== "completed" && appointment.status !== "cancelled",
+  );
 
   function handleDateChange(event: DateTimePickerEvent, date?: Date) {
     if (event.type === "set" && date) setScheduledAt(date.toISOString());
@@ -184,13 +200,51 @@ export default function WorkerScreen() {
         <View style={styles.form}>
           <View style={styles.formHeader}>
             <View>
-              <Text style={styles.formTitle}>New appointment</Text>
+              <Text style={styles.formTitle}>ANC overview</Text>
               <Text style={styles.formMother}>{selectedMother.fullName}</Text>
             </View>
             <Pressable onPress={() => setSelectedMother(null)}>
               <Text style={styles.close}>Close</Text>
             </Pressable>
           </View>
+
+          <View style={styles.summaryBox}>
+            <Text style={styles.summaryLabel}>Mother details</Text>
+            <Text style={styles.summaryText}>Phone: {selectedMother.phone}</Text>
+            <Text style={styles.summaryText}>
+              Next ANC visit: {" "}
+              {nextMotherAppointment
+                ? `${new Date(nextMotherAppointment.scheduledAt).toLocaleString()} · ${nextMotherAppointment.status}`
+                : "No upcoming visit scheduled"}
+            </Text>
+            <Text style={styles.summaryText}>
+              Total visits tracked: {selectedMotherAppointments.length}
+            </Text>
+          </View>
+
+          <Text style={styles.section}>Recent ANC activity</Text>
+          {selectedMotherAppointments.length === 0 ? (
+            <Text style={styles.emptySummary}>
+              No ANC visits recorded for this mother yet.
+            </Text>
+          ) : (
+            selectedMotherAppointments.slice(0, 3).map((appointment) => (
+              <View key={appointment.id} style={styles.timelineCard}>
+                <View style={styles.timelineHeader}>
+                  <Text style={styles.timelinePurpose}>{appointment.purpose}</Text>
+                  <Text style={styles.timelineStatus}>{appointment.status}</Text>
+                </View>
+                <Text style={styles.timelineDate}>
+                  {new Date(appointment.scheduledAt).toLocaleString()}
+                </Text>
+                {appointment.notes ? (
+                  <Text style={styles.timelineNotes}>{appointment.notes}</Text>
+                ) : null}
+              </View>
+            ))
+          )}
+
+          <Text style={styles.formTitle}>New appointment</Text>
           <Text style={styles.label}>Date and time</Text>
           {Platform.OS === "web" ? (
             <input
@@ -351,6 +405,45 @@ const styles = StyleSheet.create({
   formTitle: { color: "#123b3a", fontSize: 19, fontWeight: "800" },
   formMother: { color: "#0f766e", fontWeight: "700", marginTop: 4 },
   close: { color: "#b91c1c", fontWeight: "700" },
+  summaryBox: {
+    backgroundColor: "#f0fdfa",
+    borderWidth: 1,
+    borderColor: "#99f6e4",
+    padding: 14,
+    marginBottom: 18,
+    borderRadius: 10,
+  },
+  summaryLabel: {
+    color: "#123b3a",
+    fontWeight: "800",
+    fontSize: 15,
+    marginBottom: 8,
+  },
+  summaryText: { color: "#334155", marginBottom: 6 },
+  emptySummary: { color: "#64748b", marginBottom: 14 },
+  timelineCard: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#d7e8e4",
+    padding: 12,
+    marginBottom: 10,
+    borderRadius: 8,
+  },
+  timelineHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 10,
+  },
+  timelinePurpose: { color: "#123b3a", fontWeight: "700", flexShrink: 1 },
+  timelineStatus: {
+    color: "#0f766e",
+    fontWeight: "700",
+    textTransform: "uppercase",
+    fontSize: 11,
+  },
+  timelineDate: { color: "#64748b", marginTop: 6 },
+  timelineNotes: { color: "#475569", marginTop: 8, lineHeight: 19 },
   label: { color: "#123b3a", fontWeight: "700", marginBottom: 6 },
   selectedDate: { color: "#0f766e", fontWeight: "600", marginBottom: 14 },
   input: {
