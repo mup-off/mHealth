@@ -122,6 +122,36 @@ export default function WorkerScreen() {
     return allowedByStatus[status] ?? [];
   }
 
+  function getStatusLabel(status: string) {
+    switch (status) {
+      case "scheduled":
+        return "Scheduled";
+      case "confirmed":
+        return "Confirmed";
+      case "completed":
+        return "Finished";
+      case "cancelled":
+        return "Cancelled";
+      default:
+        return status;
+    }
+  }
+
+  function getStatusColor(status: string) {
+    switch (status) {
+      case "scheduled":
+        return styles.statusScheduled;
+      case "confirmed":
+        return styles.statusConfirmed;
+      case "completed":
+        return styles.statusCompleted;
+      case "cancelled":
+        return styles.statusCancelled;
+      default:
+        return styles.statusScheduled;
+    }
+  }
+
   async function updateStatus(id: string, status: string) {
     setMessage("");
     const response = await authenticatedFetch(
@@ -233,7 +263,9 @@ export default function WorkerScreen() {
               <View key={appointment.id} style={styles.timelineCard}>
                 <View style={styles.timelineHeader}>
                   <Text style={styles.timelinePurpose}>{appointment.purpose}</Text>
-                  <Text style={styles.timelineStatus}>{appointment.status}</Text>
+                  <Text style={[styles.timelineStatus, getStatusColor(appointment.status)]}>
+                    {getStatusLabel(appointment.status)}
+                  </Text>
                 </View>
                 <Text style={styles.timelineDate}>
                   {new Date(appointment.scheduledAt).toLocaleString()}
@@ -267,11 +299,6 @@ export default function WorkerScreen() {
               onChange={handleDateChange}
             />
           )}
-          <Text style={styles.selectedDate}>
-            {scheduledAt
-              ? new Date(scheduledAt).toLocaleString()
-              : "Choose a date and time"}
-          </Text>
           <TextInput
             style={styles.input}
             placeholder="Visit purpose"
@@ -313,7 +340,9 @@ export default function WorkerScreen() {
                   {appointment.motherName} ·{" "}
                   {new Date(appointment.scheduledAt).toLocaleString()}
                 </Text>
-                <Text style={styles.status}>{appointment.status}</Text>
+                <Text style={[styles.status, getStatusColor(appointment.status)]}>
+                  {getStatusLabel(appointment.status)}
+                </Text>
                 {availableActions.length > 0 && (
                   <View style={styles.actions}>
                     {availableActions.includes("confirmed") && (
@@ -470,7 +499,6 @@ const styles = StyleSheet.create({
   timelineDate: { color: "#64748b", marginTop: 6 },
   timelineNotes: { color: "#475569", marginTop: 8, lineHeight: 19 },
   label: { color: "#123b3a", fontWeight: "700", marginBottom: 6 },
-  selectedDate: { color: "#0f766e", fontWeight: "600", marginBottom: 14 },
   input: {
     borderWidth: 1,
     borderColor: "#cbded9",
@@ -489,12 +517,15 @@ const styles = StyleSheet.create({
   },
   purpose: { color: "#123b3a", fontWeight: "800", fontSize: 17 },
   status: {
-    color: "#0f766e",
     textTransform: "uppercase",
     fontWeight: "700",
     fontSize: 12,
     marginTop: 8,
   },
+  statusScheduled: { color: "#b45309" },
+  statusConfirmed: { color: "#2563eb" },
+  statusCompleted: { color: "#15803d" },
+  statusCancelled: { color: "#b91c1c" },
   actions: { flexDirection: "row", gap: 18, marginTop: 12 },
   action: { color: "#0f766e", fontWeight: "700" },
   cancel: { color: "#b91c1c", fontWeight: "700" },
