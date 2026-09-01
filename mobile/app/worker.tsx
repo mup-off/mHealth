@@ -36,6 +36,7 @@ export default function WorkerScreen() {
   const [purpose, setPurpose] = useState("Routine ANC visit");
   const [notes, setNotes] = useState("");
   const [message, setMessage] = useState("");
+  const [showScheduledVisits, setShowScheduledVisits] = useState(true);
 
   async function load() {
     const [appointmentResponse, motherResponse] = await Promise.all([
@@ -289,46 +290,59 @@ export default function WorkerScreen() {
         </View>
       )}
       {message && <Text style={styles.message}>{message}</Text>}
-      <Text style={styles.section}>Scheduled visits</Text>
-      {appointments.map((appointment) => {
-        const availableActions = getAvailableActions(appointment.status);
+      <Pressable
+        style={styles.sectionLink}
+        onPress={() => setShowScheduledVisits((current) => !current)}
+      >
+        <Text style={styles.section}>Scheduled visits</Text>
+        <Text style={styles.sectionAction}>
+          {showScheduledVisits ? "Hide" : "View"}
+        </Text>
+      </Pressable>
+      {showScheduledVisits &&
+        (appointments.length === 0 ? (
+          <Text style={styles.empty}>No scheduled visits yet.</Text>
+        ) : (
+          appointments.map((appointment) => {
+            const availableActions = getAvailableActions(appointment.status);
 
-        return (
-          <View style={styles.card} key={appointment.id}>
-            <Text style={styles.purpose}>{appointment.purpose}</Text>
-            <Text style={styles.meta}>
-              {appointment.motherName} ·{" "}
-              {new Date(appointment.scheduledAt).toLocaleString()}
-            </Text>
-            <Text style={styles.status}>{appointment.status}</Text>
-            {availableActions.length > 0 && (
-              <View style={styles.actions}>
-                {availableActions.includes("confirmed") && (
-                  <Pressable
-                    onPress={() => updateStatus(appointment.id, "confirmed")}
-                  >
-                    <Text style={styles.action}>Confirm</Text>
-                  </Pressable>
-                )}
-                {availableActions.includes("completed") && (
-                  <Pressable
-                    onPress={() => updateStatus(appointment.id, "completed")}
-                  >
-                    <Text style={styles.action}>Complete</Text>
-                  </Pressable>
-                )}
-                {availableActions.includes("cancelled") && (
-                  <Pressable
-                    onPress={() => updateStatus(appointment.id, "cancelled")}
-                  >
-                    <Text style={styles.cancel}>Cancel</Text>
-                  </Pressable>
+            return (
+              <View style={styles.card} key={appointment.id}>
+                <Text style={styles.purpose}>{appointment.purpose}</Text>
+                <Text style={styles.meta}>
+                  {appointment.motherName} ·{" "}
+                  {new Date(appointment.scheduledAt).toLocaleString()}
+                </Text>
+                <Text style={styles.status}>{appointment.status}</Text>
+                {availableActions.length > 0 && (
+                  <View style={styles.actions}>
+                    {availableActions.includes("confirmed") && (
+                      <Pressable
+                        onPress={() => updateStatus(appointment.id, "confirmed")}
+                      >
+                        <Text style={styles.action}>Confirm</Text>
+                      </Pressable>
+                    )}
+                    {availableActions.includes("completed") && (
+                      <Pressable
+                        onPress={() => updateStatus(appointment.id, "completed")}
+                      >
+                        <Text style={styles.action}>Complete</Text>
+                      </Pressable>
+                    )}
+                    {availableActions.includes("cancelled") && (
+                      <Pressable
+                        onPress={() => updateStatus(appointment.id, "cancelled")}
+                      >
+                        <Text style={styles.cancel}>Cancel</Text>
+                      </Pressable>
+                    )}
+                  </View>
                 )}
               </View>
-            )}
-          </View>
-        );
-      })}
+            );
+          })
+        ))}
     </ScrollView>
   );
 }
@@ -362,8 +376,19 @@ const styles = StyleSheet.create({
     color: "#123b3a",
     fontSize: 20,
     fontWeight: "800",
+  },
+  sectionLink: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginTop: 24,
     marginBottom: 12,
+    paddingRight: 4,
+  },
+  sectionAction: {
+    color: "#0f766e",
+    fontWeight: "700",
+    fontSize: 14,
   },
   motherRow: {
     flexDirection: "row",
