@@ -134,32 +134,13 @@ export default function AdminScreen() {
             value={query}
             onChangeText={setQuery}
           />
-          <Text style={styles.sectionTitle}>Recent member activity</Text>
-          {filteredUsers.map((user) => (
-            <View style={styles.userRow} key={user.id}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>
-                  {user.fullName.slice(0, 1).toUpperCase()}
-                </Text>
-              </View>
-              <View style={styles.userInfo}>
-                <Text style={styles.userName}>{user.fullName}</Text>
-                <Text style={styles.userMeta}>
-                  {user.phone} • {user.preferredLanguage.toUpperCase()}
-                </Text>
-                <Text style={styles.userActivity}>
-                  {user.hasActivePregnancy
-                    ? "Active pregnancy tracking"
-                    : "Account activity"}{" "}
-                  • {date(user.lastActivityAt)}
-                </Text>
-              </View>
-              <Text style={styles.count}>{user.pregnancyCount}</Text>
-            </View>
-          ))}
-          {filteredUsers.length === 0 && (
-            <Text style={styles.empty}>No members match your search.</Text>
-          )}
+          <Pressable
+            style={styles.sectionLink}
+            onPress={() => router.push("/recent-activity")}
+          >
+            <Text style={styles.sectionTitle}>Recent member activity</Text>
+            <Text style={styles.sectionAction}>Open</Text>
+          </Pressable>
         </>
       )}
     </ScrollView>
@@ -200,24 +181,35 @@ const styles = StyleSheet.create({
     backgroundColor: "#ccfbf1",
     borderWidth: 1,
     borderColor: "#99f6e4",
-    padding: 14,
+    padding: 18,
+    minHeight: 150,
+    justifyContent: "center",
   },
-  assignmentLinkText: { color: "#0f766e", fontWeight: "700" },
+  assignmentLinkText: {
+    color: "#123b3a",
+    fontSize: 20,
+    fontWeight: "800",
+    lineHeight: 28,
+  },
   assignmentLinkSubtext: {
     color: "#475569",
-    marginTop: 6,
-    lineHeight: 20,
+    marginTop: 8,
+    lineHeight: 22,
+    fontSize: 16,
   },
   workerCard: {
     backgroundColor: "#fff",
     borderWidth: 1,
     borderColor: "#d7e8e4",
     padding: 18,
+    minHeight: 150,
+    justifyContent: "center",
   },
   workerCardText: {
     color: "#475569",
-    marginTop: 6,
-    lineHeight: 20,
+    marginTop: 8,
+    lineHeight: 22,
+    fontSize: 16,
   },
   stats: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 24 },
   stat: {
@@ -238,11 +230,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 28,
   },
+  sectionLink: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
   sectionTitle: {
     color: "#123b3a",
     fontSize: 19,
     fontWeight: "800",
-    marginBottom: 12,
+  },
+  sectionAction: {
+    color: "#0f766e",
+    fontWeight: "700",
+    fontSize: 14,
   },
   userRow: {
     backgroundColor: "#fff",

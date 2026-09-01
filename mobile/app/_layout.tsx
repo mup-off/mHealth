@@ -21,6 +21,7 @@ export default function RootLayout() {
         <Stack.Screen name="tracker" />
         <Stack.Screen name="tips" />
         <Stack.Screen name="admin" />
+        <Stack.Screen name="recent-activity" />
         <Stack.Screen name="appointments" />
         <Stack.Screen name="appointment" />
         <Stack.Screen name="worker" />
