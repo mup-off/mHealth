@@ -15,7 +15,6 @@ import {
 import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
 import { authStorage } from "../src/auth/storage";
-import { BrandLogo } from "../src/BrandLogo";
 
 type Mother = { id: string; fullName: string; phone: string };
 type Appointment = {
@@ -172,11 +171,6 @@ export default function WorkerScreen() {
       );
     }
   }
-  async function logout() {
-    await authStorage.clearToken();
-    router.replace("/login");
-  }
-
   return (
     <ScrollView
       contentContainerStyle={
@@ -186,12 +180,6 @@ export default function WorkerScreen() {
         ] as never
       }
     >
-      <View style={styles.header}>
-        <BrandLogo />
-        <Pressable onPress={logout}>
-          <Text style={styles.signOut}>Sign out</Text>
-        </Pressable>
-      </View>
       <Text style={styles.title}>ANC appointments</Text>
       <Text style={styles.subtitle}>
         Select a mother to schedule an individual visit

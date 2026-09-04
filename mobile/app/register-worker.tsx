@@ -12,7 +12,6 @@ import {
 import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
 import { authStorage } from "../src/auth/storage";
-import { BrandLogo } from "../src/BrandLogo";
 import { pageContainer } from "../src/pageLayout";
 
 export default function RegisterWorkerScreen() {
@@ -55,20 +54,8 @@ export default function RegisterWorkerScreen() {
     }
   }
 
-  async function signOut() {
-    await authStorage.clearToken();
-    router.replace("/login");
-  }
-
   return (
     <ScrollView contentContainerStyle={[styles.container, pageContainer]}>
-      <View style={styles.header}>
-        <BrandLogo />
-        <Pressable onPress={signOut}>
-          <Text style={styles.signOut}>Sign out</Text>
-        </Pressable>
-      </View>
-
       <View style={styles.card}>
         <Text style={styles.title}>Register health worker</Text>
 

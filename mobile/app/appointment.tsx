@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
-import { BrandLogo } from "../src/BrandLogo";
 import { pageContainer } from "../src/pageLayout";
 
 type Appointment = {
@@ -45,7 +44,6 @@ export default function AppointmentScreen() {
   }, [id]);
   return (
     <ScrollView contentContainerStyle={[styles.container, pageContainer]}>
-      <BrandLogo />
       {!appointment && !error && <ActivityIndicator color="#0d9488" />}
       {error && <Text style={styles.error}>{error}</Text>}
       {appointment && (

@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import { API_ENDPOINTS } from "../src/config/api";
 import { authStorage } from "../src/auth/storage";
-import { BrandLogo } from "../src/BrandLogo";
 import { pageContainer } from "../src/pageLayout";
 
 type User = { fullName: string; phone: string; preferredLanguage: string };
@@ -42,15 +41,8 @@ export default function ProfileScreen() {
         setError(err instanceof Error ? err.message : "Unable to load profile"),
       );
   }, []);
-  async function logout() {
-    await authStorage.clearToken();
-    router.replace("/login");
-  }
   return (
     <View style={[styles.container, pageContainer]}>
-      <View style={styles.top}>
-        <BrandLogo />
-      </View>
       <Text style={styles.title}>Your profile</Text>
       {!user && !error && <ActivityIndicator color="#0d9488" />}
       {error && <Text style={styles.error}>{error}</Text>}
@@ -64,9 +56,6 @@ export default function ProfileScreen() {
           <Text style={styles.value}>{user.preferredLanguage}</Text>
         </View>
       )}
-      <Pressable style={styles.button} onPress={logout}>
-        <Text style={styles.buttonText}>Sign out</Text>
-      </Pressable>
     </View>
   );
 }

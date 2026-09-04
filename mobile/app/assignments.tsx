@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
-import { BrandLogo } from "../src/BrandLogo";
 import { pageContainer } from "../src/pageLayout";
 
 type Worker = { id: string; fullName: string };
@@ -66,8 +65,6 @@ export default function AssignmentsScreen() {
   }
   return (
     <ScrollView contentContainerStyle={[styles.container, pageContainer]}>
-      <BrandLogo />
-      <Text style={styles.title}>Assign mothers</Text>
       <Text style={styles.subtitle}>
         Choose a health worker for each mother
       </Text>

@@ -13,7 +13,6 @@ import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
 import { authStorage } from "../src/auth/storage";
 import { Language, strings } from "../src/i18n";
-import { BrandLogo } from "../src/BrandLogo";
 import { scheduleAppointmentReminder } from "../src/notifications";
 import { pageContainer } from "../src/pageLayout";
 
@@ -104,10 +103,7 @@ export default function HomeScreen() {
   return (
     <ScrollView contentContainerStyle={[styles.container, pageContainer]}>
       <View style={styles.header}>
-        <View>
-          <BrandLogo />
-          <Text style={styles.title}>{text.dashboard}</Text>
-        </View>
+        <Text style={styles.title}>{text.dashboard}</Text>
         <Pressable onPress={() => setLanguage(language === "en" ? "rw" : "en")}>
           <Text style={styles.language}>{language === "en" ? "RW" : "EN"}</Text>
         </Pressable>

@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
-import { BrandLogo } from "../src/BrandLogo";
 import { scheduleAppointmentReminder } from "../src/notifications";
 import { pageContainer } from "../src/pageLayout";
 
@@ -49,7 +48,6 @@ export default function AppointmentsScreen() {
   return (
     <ScrollView contentContainerStyle={[styles.container, pageContainer]}>
       <View style={styles.header}>
-        <BrandLogo />
         <Text style={styles.title}>Appointments</Text>
       </View>
       {loading && <ActivityIndicator color="#0d9488" />}

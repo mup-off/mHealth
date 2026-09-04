@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { API_ENDPOINTS } from "../src/config/api";
 import { Language, strings } from "../src/i18n";
-import { BrandLogo } from "../src/BrandLogo";
 import { pageContainer } from "../src/pageLayout";
 
 type Tip = {
@@ -56,7 +55,6 @@ export default function TipsScreen() {
   return (
     <View style={[styles.container, pageContainer]}>
       <View style={styles.top}>
-        <BrandLogo />
         <Pressable onPress={() => setLanguage(language === "en" ? "rw" : "en")}>
           <Text style={styles.language}>{language === "en" ? "RW" : "EN"}</Text>
         </Pressable>

@@ -16,7 +16,6 @@ import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
 import { Language, strings } from "../src/i18n";
 import { pageContainer } from "../src/pageLayout";
-import { BrandLogo } from "../src/BrandLogo";
 
 function calculateDueDate(lastPeriod: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(lastPeriod);
@@ -94,7 +93,6 @@ export default function TrackerScreen() {
   return (
     <View style={[styles.container, pageContainer]}>
       <View style={styles.top}>
-        <BrandLogo />
         <Pressable onPress={() => setLanguage(language === "en" ? "rw" : "en")}>
           <Text style={styles.language}>{language === "en" ? "RW" : "EN"}</Text>
         </Pressable>

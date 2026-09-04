@@ -6,12 +6,12 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
 import { authStorage } from "../src/auth/storage";
-import { BrandLogo } from "../src/BrandLogo";
 import { pageContainer } from "../src/pageLayout";
 
 type UserActivity = {
@@ -26,6 +26,7 @@ type UserActivity = {
 
 export default function RecentActivityScreen() {
   const [users, setUsers] = useState<UserActivity[]>([]);
+  const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -56,52 +57,56 @@ export default function RecentActivityScreen() {
       year: "numeric",
     });
 
-  async function signOut() {
-    await authStorage.clearToken();
-    router.replace("/login");
-  }
+  const filteredUsers = users.filter((user) =>
+    `${user.fullName} ${user.phone}`
+      .toLowerCase()
+      .includes(query.toLowerCase()),
+  );
 
   return (
     <ScrollView contentContainerStyle={[styles.container, pageContainer]}>
-      <View style={styles.header}>
-        <BrandLogo />
-        <Pressable onPress={signOut}>
-          <Text style={styles.signOut}>Sign out</Text>
-        </Pressable>
-      </View>
 
-      <Pressable onPress={() => router.back()}>
-        <Text style={styles.back}>← Back</Text>
-      </Pressable>
+      <Text style={styles.title}>Recent member activities</Text>
 
-      <Text style={styles.title}>Recent member activity</Text>
+      <TextInput
+        style={styles.search}
+        placeholder="Search members"
+        placeholderTextColor="#64748b"
+        value={query}
+        onChangeText={setQuery}
+      />
 
       {error && <Text style={styles.error}>{error}</Text>}
       {loading && !error ? (
         <ActivityIndicator color="#0d9488" style={styles.loader} />
       ) : (
-        users.map((user) => (
-          <View style={styles.userRow} key={user.id}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {user.fullName.slice(0, 1).toUpperCase()}
-              </Text>
+        <>
+          {filteredUsers.map((user) => (
+            <View style={styles.userRow} key={user.id}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>
+                  {user.fullName.slice(0, 1).toUpperCase()}
+                </Text>
+              </View>
+              <View style={styles.userInfo}>
+                <Text style={styles.userName}>{user.fullName}</Text>
+                <Text style={styles.userMeta}>
+                  {user.phone} • {user.preferredLanguage.toUpperCase()}
+                </Text>
+                <Text style={styles.userActivity}>
+                  {user.hasActivePregnancy
+                    ? "Active pregnancy tracking"
+                    : "Account activity"}{" "}
+                  • {date(user.lastActivityAt)}
+                </Text>
+              </View>
+              <Text style={styles.count}>{user.pregnancyCount}</Text>
             </View>
-            <View style={styles.userInfo}>
-              <Text style={styles.userName}>{user.fullName}</Text>
-              <Text style={styles.userMeta}>
-                {user.phone} • {user.preferredLanguage.toUpperCase()}
-              </Text>
-              <Text style={styles.userActivity}>
-                {user.hasActivePregnancy
-                  ? "Active pregnancy tracking"
-                  : "Account activity"}{" "}
-                • {date(user.lastActivityAt)}
-              </Text>
-            </View>
-            <Text style={styles.count}>{user.pregnancyCount}</Text>
-          </View>
-        ))
+          ))}
+          {filteredUsers.length === 0 && (
+            <Text style={styles.empty}>No members match your search.</Text>
+          )}
+        </>
       )}
     </ScrollView>
   );
@@ -153,5 +158,14 @@ const styles = StyleSheet.create({
   userMeta: { color: "#64748b", marginTop: 3, fontSize: 12 },
   userActivity: { color: "#0f766e", marginTop: 5, fontSize: 12 },
   count: { color: "#64748b", fontWeight: "700", paddingLeft: 8 },
+  search: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#cbded9",
+    padding: 14,
+    fontSize: 16,
+    marginBottom: 16,
+  },
+  empty: { color: "#64748b", textAlign: "center", padding: 24 },
   error: { color: "#b91c1c", marginBottom: 16 },
 });
