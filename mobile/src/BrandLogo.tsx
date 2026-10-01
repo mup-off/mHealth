@@ -13,7 +13,7 @@ export function BrandLogo() {
   return <View style={styles.brandGroup}><Pressable accessibilityRole="link" accessibilityLabel="mHealth homepage" onPress={() => router.replace("/")} onPressIn={() => animateLogo(0.94)} onPressOut={() => animateLogo(1)} style={styles.brandMark}>
     <Animated.View style={[styles.logoIcon, { transform: [{ scale }] }]}><View style={styles.logoPulse} /><View style={styles.logoCrossHorizontal} /><View style={styles.logoCrossVertical} /></Animated.View>
     <Text style={styles.brandText}>mHealth</Text>
-  </Pressable>{pathname === "/admin" && <Pressable accessibilityRole="link" onPress={() => router.push("/assignments")}><Text style={styles.assignmentLink}>Assign mothers</Text></Pressable>}</View>;
+  </Pressable></View>;
 }
 
 const styles = StyleSheet.create({

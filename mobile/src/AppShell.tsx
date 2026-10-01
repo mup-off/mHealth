@@ -35,6 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { width } = useWindowDimensions();
   const [menuOpen, setMenuOpen] = useState(false);
   const [role, setRole] = useState<Role | null>(null);
+  const [username, setUsername] = useState("");
   const compact = width < 720;
 
   useEffect(() => {
@@ -44,8 +45,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         const payload = JSON.parse(atob(token.split(".")[1]));
         const tokenRole = payload.user?.role;
         if (tokenRole in menus) setRole(tokenRole as Role);
+        setUsername(payload.user?.username ?? payload.user?.fullName ?? "");
       } catch {
         setRole(null);
+        setUsername("");
       }
     });
   }, []);
@@ -63,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <View style={[styles.roleBlock, compact && styles.roleBlockCompact]}>
         <Text style={styles.roleEyebrow}>SIGNED IN AS</Text>
         <Text style={styles.roleLabel}>{roleLabel}</Text>
+        {username ? <Text style={styles.usernameLabel}>{username}</Text> : null}
       </View>
       <View style={[styles.navigation, compact && styles.navigationCompact]}>
         {(menus[role ?? "mother"]).map((item) => (
@@ -104,13 +108,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: "row", backgroundColor: "#f7faf9" },
   content: { flex: 1, overflow: "hidden", backgroundColor: "#f7faf9" },
-  sidebar: { width: 242, backgroundColor: "#fff", borderRightWidth: 1, borderRightColor: "#d7e8e4", padding: 16, paddingTop: 30, paddingBottom: 22 },
+  sidebar: { width: 316, backgroundColor: "#fff", borderRightWidth: 1, borderRightColor: "#d7e8e4", padding: 16, paddingTop: 30, paddingBottom: 22 },
   logo: { height: 92, justifyContent: "flex-start", alignItems: "flex-start", paddingLeft: 4 },
   logoCompact: { display: "none" },
   roleBlock: { borderLeftWidth: 3, borderLeftColor: "#0d9488", paddingLeft: 10, marginBottom: 22 },
   roleBlockCompact: { display: "none" },
   roleEyebrow: { color: "#94a3b8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
   roleLabel: { color: "#123b3a", fontSize: 14, fontWeight: "700", marginTop: 4 },
+  usernameLabel: { color: "#64748b", fontSize: 12, marginTop: 2 },
   navigation: { gap: 8, flex: 1 },
   navButton: { minHeight: 46, backgroundColor: "#f7faf9", borderWidth: 1, borderColor: "#d7e8e4", alignItems: "flex-start", justifyContent: "center", paddingHorizontal: 16 },
   navButtonActive: { backgroundColor: "#0d9488", borderColor: "#0d9488" },
