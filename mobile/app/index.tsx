@@ -1,28 +1,13 @@
 import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { authStorage } from "../src/auth/storage";
+import { getSessionUser, homeRouteFor } from "../src/auth/session";
 import { BrandLogo } from "../src/BrandLogo";
 
 export default function SplashScreen() {
   useEffect(() => {
-    authStorage.getToken().then(async (token) => {
-      if (!token) {
-        router.replace("/login");
-        return;
-      }
-      try {
-        const payload = JSON.parse(atob(token.split(".")[1]));
-        router.replace(
-          payload.user?.role === "admin"
-            ? "/admin"
-            : payload.user?.role === "health_worker"
-              ? "/worker"
-              : "/home",
-        );
-      } catch {
-        router.replace("/login");
-      }
+    getSessionUser().then((user) => {
+      router.replace(user ? homeRouteFor(user.role) : "/login");
     });
   }, []);
 
