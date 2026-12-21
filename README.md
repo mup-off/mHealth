@@ -51,7 +51,7 @@ Phase 2 API endpoints are protected `GET/PUT /api/pregnancies/current` and publi
 
 ### Phase 3 demo
 
-Phase 3 adds health-worker-managed ANC appointments and visit records. Health workers sign in with a `health_worker` role, schedule a visit using a mother's ID and an ISO date such as `2026-09-01T09:00:00Z`, then update its status. Mothers can view appointment details and receive a local reminder 24 hours before a future visit after granting notification permission.
+Phase 3 adds health-worker-managed ANC appointments and visit records. Health workers sign in with a `health_worker` role, schedule a visit using a mother's ID and an ISO date such as `2026-09-01T09:00:00Z`, then update its status. Mothers can view appointment details and receive local reminders 24 hours and 2 hours before a future visit after granting notification permission. Reminders update each time the mother opens the app. Health workers record the visit from the appointment page.
 
 Phase 3 API endpoints include protected `GET /api/appointments`, `GET /api/appointments/:id`, worker-only `POST /api/appointments`, `PATCH /api/appointments/:id`, `POST /api/appointments/:id/visits`, and worker-only `GET /api/users/mothers`.
 

@@ -709,10 +709,10 @@ Store **EDD** on user profile; recompute week on each app open.
 
 ### Phase 2 — Pregnancy Tracker & Health Tips (Weeks 3–4)
 
-- [ ] DB: `health_tips` + seed 40 weeks
-- [ ] APIs: list tips by week/category/language
-- [ ] Mobile: Home dashboard + Tracker + Health Tips
-- [ ] i18n: EN/RW for static UI strings
+- [x] DB: `health_tips` + seed 40 weeks
+- [x] APIs: list tips by week/category/language
+- [x] Mobile: Home dashboard + Tracker + Health Tips
+- [ ] i18n: EN/RW for static UI strings (done for Home, Tracker and Health Tips; other screens are English only)
 
 **Demo:** EDD → correct week → weekly content in both languages
 
@@ -722,10 +722,10 @@ Store **EDD** on user profile; recompute week on each app open.
 
 ### Phase 3 — Appointments & ANC (Weeks 5–6)
 
-- [ ] DB: `appointments`, `anc_visits`
-- [ ] Appointment CRUD + status updates
-- [ ] Local push reminders
-- [ ] Mobile: Appointments list + detail
+- [x] DB: `appointments`, `anc_visits`
+- [ ] Appointment CRUD + status updates (working; `missed` status still to add)
+- [ ] Local push reminders (24h and 2h built; still to confirm on a real phone)
+- [x] Mobile: Appointments list + detail
 
 **Demo:** Health worker schedules visit → mother gets reminder
 
@@ -735,7 +735,7 @@ Store **EDD** on user profile; recompute week on each app open.
 
 ### Phase 4 — Nutrition, Emergency, Symptoms (Week 7)
 
-- [ ] Nutrition tips (category filter)
+- [x] Nutrition tips (category filter)
 - [ ] Emergency contacts by district + tap-to-call
 - [ ] Symptom logging
 
@@ -759,8 +759,8 @@ Store **EDD** on user profile; recompute week on each app open.
 
 ### Phase 6 — Admin & Reporting (Weeks 9–10)
 
-- [ ] Role guards on all admin routes
-- [ ] Admin dashboard: counts, charts (mothers, appointments, attendance %)
+- [x] Role guards on all admin routes
+- [ ] Admin dashboard: counts, charts (member and pregnancy charts done; appointments and attendance % still to add)
 - [ ] User management screens
 
 **Demo:** Admin sees stats and manages content
@@ -819,14 +819,14 @@ Store **EDD** on user profile; recompute week on each app open.
 
 ## 11. Security Checklist
 
-- [ ] bcrypt cost factor 10–12
+- [x] bcrypt cost factor 10–12
 - [ ] JWT secret in env; short expiry (e.g. 7d access)
 - [ ] Helmet, CORS whitelist, express-rate-limit
 - [ ] Zod validation on all inputs
-- [ ] No passwords in logs
+- [x] No passwords in logs
 - [ ] HTTPS only in production
-- [ ] Role checks server-side (never trust client role alone)
-- [ ] SQL injection prevention via parameterized queries
+- [x] Role checks server-side (never trust client role alone)
+- [x] SQL injection prevention via parameterized queries
 - [ ] Environment variables for all secrets
 
 ---
