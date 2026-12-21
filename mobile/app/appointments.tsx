@@ -10,7 +10,8 @@ import {
 } from "react-native";
 import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
-import { scheduleAppointmentReminder } from "../src/notifications";
+import { getSessionUser } from "../src/auth/session";
+import { syncAppointmentReminders } from "../src/notifications";
 import { pageContainer } from "../src/pageLayout";
 
 type Appointment = {
@@ -32,15 +33,11 @@ export default function AppointmentsScreen() {
         if (!response.ok) throw new Error("Unable to load appointments");
         const data = await response.json();
         setAppointments(data.appointments);
-        await Promise.all(
-          data.appointments.map((item: Appointment) =>
-            scheduleAppointmentReminder(
-              item.id,
-              item.purpose,
-              item.scheduledAt,
-            ),
-          ),
-        );
+        // Reminders are for the mother, not for the health worker viewing the list.
+        // A notification problem must not hide the appointments.
+        if ((await getSessionUser())?.role === "user") {
+          await syncAppointmentReminders(data.appointments).catch(() => undefined);
+        }
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));

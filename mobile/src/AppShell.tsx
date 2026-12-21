@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { router, usePathname } from "expo-router";
+import { getSessionUser } from "./auth/session";
 import { authStorage } from "./auth/storage";
 import { BrandLogo } from "./BrandLogo";
+import { cancelAppointmentReminders } from "./notifications";
 
 type Role = "mother" | "health_worker" | "admin";
 type MenuItem = { label: string; path: "/home" | "/tracker" | "/tips" | "/appointments" | "/profile" | "/recent-activity" | "/worker" | "/appointment" | "/assignments" | "/admin" | "/register-worker" };
@@ -39,21 +41,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const compact = width < 720;
 
   useEffect(() => {
-    authStorage.getToken().then((token) => {
-      if (!token) return;
-      try {
-        const payload = JSON.parse(atob(token.split(".")[1]));
-        const tokenRole = payload.user?.role;
-        if (tokenRole in menus) setRole(tokenRole as Role);
-        setUsername(payload.user?.username ?? payload.user?.fullName ?? "");
-      } catch {
-        setRole(null);
-        setUsername("");
-      }
+    getSessionUser().then((user) => {
+      if (!user) return;
+      setRole(user.role === "user" ? "mother" : user.role);
+      setUsername(user.username ?? user.fullName ?? "");
     });
   }, []);
 
   async function signOut() {
+    await cancelAppointmentReminders().catch(() => undefined);
     await authStorage.clearToken();
     router.replace("/login");
   }
