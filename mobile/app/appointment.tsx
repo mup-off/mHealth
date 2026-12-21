@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   Pressable,
@@ -10,9 +10,12 @@ import {
 } from "react-native";
 import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
+import { getSessionUser } from "../src/auth/session";
 import { pageContainer } from "../src/pageLayout";
+import { VisitForm } from "../src/VisitForm";
 
 type Appointment = {
+  healthWorkerId?: string | null;
   scheduledAt: string;
   purpose: string;
   notes?: string;
@@ -31,17 +34,27 @@ export default function AppointmentScreen() {
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const [canRecord, setCanRecord] = useState(false);
+  const load = useCallback(async () => {
     if (!id) return;
-    authenticatedFetch(`${API_ENDPOINTS.appointments}/${id}`)
+    await authenticatedFetch(`${API_ENDPOINTS.appointments}/${id}`)
       .then(async (response) => {
         if (!response.ok) throw new Error("Unable to load appointment");
         const data = await response.json();
         setAppointment(data.appointment);
         setVisits(data.visits);
+        const user = await getSessionUser();
+        setCanRecord(
+          data.appointment.status !== "cancelled" &&
+            (user?.role === "health_worker" ||
+              (user?.role === "admin" && data.appointment.healthWorkerId === user.id)),
+        );
       })
       .catch((err) => setError(err.message));
   }, [id]);
+  useEffect(() => {
+    load();
+  }, [load]);
   return (
     <ScrollView contentContainerStyle={[styles.container, pageContainer]}>
       {!appointment && !error && <ActivityIndicator color="#0d9488" />}
@@ -72,9 +85,13 @@ export default function AppointmentScreen() {
                 {visit.findings && (
                   <Text style={styles.notes}>{visit.findings}</Text>
                 )}
+                {visit.nextVisitDate && (
+                  <Text style={styles.meta}>Next visit: {visit.nextVisitDate}</Text>
+                )}
               </View>
             ))
           )}
+          {canRecord && <VisitForm appointmentId={id} onSaved={load} />}
         </>
       )}
     </ScrollView>
