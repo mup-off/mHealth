@@ -7,13 +7,41 @@ import { AuthRequest } from "../types/auth";
 export const adminRouter = Router();
 adminRouter.use(requireAuth, requireAdmin);
 
+// Chart data: the last 7 days, the last four 7-day periods, and the last 6 months.
+// "total" values are running totals at the end of each period; "new" values were added during it.
+// Pregnancies have no end date, so past totals only include those that are still active today.
+const activityQuery = `
+    WITH periods AS (
+      SELECT 'week' AS range, d AS starts, d + INTERVAL '1 day' AS ends, TO_CHAR(d, 'Dy') AS label
+      FROM generate_series(date_trunc('day', NOW()) - INTERVAL '6 days', date_trunc('day', NOW()), INTERVAL '1 day') d
+      UNION ALL
+      SELECT 'month', d, d + INTERVAL '7 days', TO_CHAR(d, 'DD Mon')
+      FROM generate_series(date_trunc('day', NOW()) - INTERVAL '27 days', date_trunc('day', NOW()) - INTERVAL '6 days', INTERVAL '7 days') d
+      UNION ALL
+      SELECT 'halfYear', d, d + INTERVAL '1 month', TO_CHAR(d, 'Mon')
+      FROM generate_series(date_trunc('month', NOW()) - INTERVAL '5 months', date_trunc('month', NOW()), INTERVAL '1 month') d
+    ), members AS (
+      SELECT u.created_at, MIN(p.created_at) AS tracking_since
+      FROM users u LEFT JOIN pregnancies p ON p.user_id = u.id WHERE u.role <> 'admin' GROUP BY u.id
+    ), active AS (
+      SELECT p.created_at FROM pregnancies p JOIN users u ON u.id = p.user_id WHERE p.is_active = TRUE AND u.role <> 'admin'
+    )
+    SELECT range, label,
+      (SELECT COUNT(*)::int FROM members WHERE created_at < ends) AS "totalMembers",
+      (SELECT COUNT(*)::int FROM members WHERE tracking_since < ends) AS "totalTracking",
+      (SELECT COUNT(*)::int FROM active WHERE created_at < ends) AS "totalActive",
+      (SELECT COUNT(*)::int FROM members WHERE created_at >= starts AND created_at < ends) AS "newMembers",
+      (SELECT COUNT(*)::int FROM members WHERE tracking_since >= starts AND tracking_since < ends) AS "newTracking",
+      (SELECT COUNT(*)::int FROM active WHERE created_at >= starts AND created_at < ends) AS "newActive"
+    FROM periods ORDER BY range, starts`;
+
 adminRouter.get("/overview", async (_req, res) => {
     try {
         const { rows } = await pool.query(`
             SELECT COUNT(DISTINCT u.id)::int AS "totalUsers",
               COUNT(DISTINCT p.user_id)::int AS "usersTracking",
               COUNT(p.id) FILTER (WHERE p.is_active = TRUE)::int AS "activePregnancies",
-              COUNT(u.id) FILTER (WHERE u.created_at >= NOW() - INTERVAL '7 days')::int AS "newUsersThisWeek"
+              COUNT(DISTINCT u.id) FILTER (WHERE u.created_at >= NOW() - INTERVAL '7 days')::int AS "newUsersThisWeek"
             FROM users u LEFT JOIN pregnancies p ON p.user_id = u.id WHERE u.role <> 'admin'
         `);
         const users = await pool.query(`
@@ -24,7 +52,8 @@ adminRouter.get("/overview", async (_req, res) => {
             FROM users u LEFT JOIN pregnancies p ON p.user_id = u.id WHERE u.role <> 'admin'
             GROUP BY u.id ORDER BY "lastActivityAt" DESC
         `);
-        res.json({ stats: rows[0], users: users.rows });
+        const activity = await pool.query(activityQuery);
+        res.json({ stats: rows[0], users: users.rows, activity: activity.rows });
     } catch {
         res.status(500).json({ error: "Unable to load admin activity" });
     }

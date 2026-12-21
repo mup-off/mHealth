@@ -23,6 +23,17 @@ type UserActivity = {
   pregnancyCount: number;
   hasActivePregnancy: boolean;
 };
+type Range = "week" | "month" | "halfYear";
+type ActivityPeriod = {
+  range: Range;
+  label: string;
+  totalMembers: number;
+  totalTracking: number;
+  totalActive: number;
+  newMembers: number;
+  newTracking: number;
+  newActive: number;
+};
 type Stats = {
   totalUsers: number;
   usersTracking: number;
@@ -33,9 +44,10 @@ type Stats = {
 export default function AdminScreen() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [users, setUsers] = useState<UserActivity[]>([]);
+  const [activity, setActivity] = useState<ActivityPeriod[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [range, setRange] = useState<"week" | "month" | "all">("week");
+  const [range, setRange] = useState<Range>("week");
 
   useEffect(() => {
     authenticatedFetch(API_ENDPOINTS.adminOverview)
@@ -49,6 +61,7 @@ export default function AdminScreen() {
         if (!response.ok) throw new Error(data.error);
         setStats(data.stats);
         setUsers(data.users);
+        setActivity(data.activity);
       })
       .catch((err) =>
         setError(
@@ -69,60 +82,16 @@ export default function AdminScreen() {
       year: "numeric",
     });
 
-  const chartDataByRange = {
-    week: {
-      trend: [
-        { label: "Mon", members: 5, tracking: 3, active: 2 },
-        { label: "Tue", members: 8, tracking: 5, active: 4 },
-        { label: "Wed", members: 10, tracking: 8, active: 6 },
-        { label: "Thu", members: 14, tracking: 11, active: 9 },
-        { label: "Fri", members: 18, tracking: 15, active: 11 },
-        { label: "Sat", members: 16, tracking: 13, active: 10 },
-        { label: "Sun", members: 20, tracking: 17, active: 13 },
-      ],
-      weekly: [
-        { day: "M", members: 22, tracking: 14, active: 8 },
-        { day: "T", members: 18, tracking: 12, active: 7 },
-        { day: "W", members: 27, tracking: 17, active: 10 },
-        { day: "T", members: 31, tracking: 20, active: 12 },
-        { day: "F", members: 24, tracking: 18, active: 11 },
-        { day: "S", members: 29, tracking: 21, active: 13 },
-        { day: "S", members: 33, tracking: 25, active: 15 },
-      ],
-    },
-    month: {
-      trend: [
-        { label: "W1", members: 12, tracking: 9, active: 6 },
-        { label: "W2", members: 16, tracking: 13, active: 10 },
-        { label: "W3", members: 22, tracking: 18, active: 14 },
-        { label: "W4", members: 29, tracking: 24, active: 20 },
-      ],
-      weekly: [
-        { day: "1", members: 18, tracking: 12, active: 8 },
-        { day: "2", members: 22, tracking: 16, active: 10 },
-        { day: "3", members: 27, tracking: 20, active: 12 },
-        { day: "4", members: 30, tracking: 24, active: 15 },
-      ],
-    },
-    all: {
-      trend: [
-        { label: "Jan", members: 8, tracking: 5, active: 2 },
-        { label: "Feb", members: 12, tracking: 9, active: 5 },
-        { label: "Mar", members: 18, tracking: 13, active: 9 },
-        { label: "Apr", members: 25, tracking: 18, active: 12 },
-        { label: "May", members: 31, tracking: 24, active: 16 },
-      ],
-      weekly: [
-        { day: "Q1", members: 26, tracking: 18, active: 12 },
-        { day: "Q2", members: 31, tracking: 23, active: 15 },
-        { day: "Q3", members: 35, tracking: 27, active: 18 },
-        { day: "Q4", members: 42, tracking: 31, active: 22 },
-      ],
-    },
-  } as const;
-
-  const currentTrend = chartDataByRange[range].trend;
-  const currentWeekly = chartDataByRange[range].weekly;
+  const periods = activity.filter((period) => period.range === range);
+  // Scale bars to the largest value shown; the minimum of 1 avoids dividing by zero.
+  const maxTotal = Math.max(
+    1,
+    ...periods.flatMap((p) => [p.totalMembers, p.totalTracking, p.totalActive]),
+  );
+  const maxNew = Math.max(
+    1,
+    ...periods.map((p) => p.newMembers + p.newTracking + p.newActive),
+  );
 
   const legendItems = [
     { label: "Members", color: "#0d9488" },
@@ -179,7 +148,7 @@ export default function AdminScreen() {
 
           <View style={styles.chartCard}>
             <View style={styles.chartHeader}>
-              <Text style={styles.chartTitle}>Trend snapshot</Text>
+              <Text style={styles.chartTitle}>Running totals</Text>
               <View style={styles.legendRow}>
                 {legendItems.map((item) => (
                   <View style={styles.legendItem} key={item.label}>
@@ -193,7 +162,7 @@ export default function AdminScreen() {
             </View>
 
             <View style={styles.rangeRow}>
-              {(["week", "month", "all"] as const).map((item) => (
+              {(["week", "month", "halfYear"] as const).map((item) => (
                 <Pressable
                   key={item}
                   style={[
@@ -208,74 +177,62 @@ export default function AdminScreen() {
                       range === item && styles.rangeButtonTextActive,
                     ]}
                   >
-                    {item === "week" ? "Week" : item === "month" ? "Month" : "All"}
+                    {item === "week" ? "7 days" : item === "month" ? "4 weeks" : "6 months"}
                   </Text>
                 </Pressable>
               ))}
             </View>
 
             <View style={styles.lineChartWrap}>
-              {currentTrend.map((point) => (
-                <View key={point.label} style={styles.lineChartRow}>
-                  <Text style={styles.chartLabel}>{point.label}</Text>
+              {periods.map((period) => (
+                <View key={period.label} style={styles.lineChartRow}>
+                  <Text style={styles.chartLabel}>{period.label}</Text>
                   <View style={styles.trendBars}>
-                    <View
-                      style={[
-                        styles.trendBar,
-                        {
-                          backgroundColor: "#0d9488",
-                          height: Math.max(point.members * 4, 18),
-                        },
-                      ]}
-                    />
-                    <View
-                      style={[
-                        styles.trendBar,
-                        {
-                          backgroundColor: "#8b5cf6",
-                          height: Math.max(point.tracking * 4, 18),
-                        },
-                      ]}
-                    />
-                    <View
-                      style={[
-                        styles.trendBar,
-                        {
-                          backgroundColor: "#f59e0b",
-                          height: Math.max(point.active * 4, 18),
-                        },
-                      ]}
-                    />
+                    {[period.totalMembers, period.totalTracking, period.totalActive].map(
+                      (value, index) => (
+                        <View key={legendItems[index].label} style={styles.trendColumn}>
+                          <Text style={styles.barValue}>{value}</Text>
+                          <View
+                            style={[
+                              styles.trendBar,
+                              {
+                                backgroundColor: legendItems[index].color,
+                                height: (value / maxTotal) * 80,
+                              },
+                            ]}
+                          />
+                        </View>
+                      ),
+                    )}
                   </View>
                 </View>
               ))}
             </View>
 
-            <Text style={styles.chartSubtitle}>Weekly activity</Text>
+            <Text style={styles.chartSubtitle}>New in each period</Text>
             <View style={styles.barChartWrap}>
-              {currentWeekly.map((bar) => (
-                <View key={`${bar.day}-${bar.members}`} style={styles.barColumn}>
+              {periods.map((period) => (
+                <View key={period.label} style={styles.barColumn}>
+                  <Text style={styles.barValue}>
+                    {period.newMembers}/{period.newTracking}/{period.newActive}
+                  </Text>
                   <View style={styles.barStack}>
-                    <View
-                      style={[
-                        styles.barSegment,
-                        { height: `${Math.max(bar.members, 14)}%`, backgroundColor: "#0d9488" },
-                      ]}
-                    />
-                    <View
-                      style={[
-                        styles.barSegment,
-                        { height: `${Math.max(bar.tracking, 10)}%`, backgroundColor: "#8b5cf6" },
-                      ]}
-                    />
-                    <View
-                      style={[
-                        styles.barSegment,
-                        { height: `${Math.max(bar.active, 8)}%`, backgroundColor: "#f59e0b" },
-                      ]}
-                    />
+                    {[period.newMembers, period.newTracking, period.newActive].map(
+                      (value, index) => (
+                        <View
+                          key={legendItems[index].label}
+                          style={[
+                            styles.barSegment,
+                            {
+                              height: (value / maxNew) * 120,
+                              backgroundColor: legendItems[index].color,
+                            },
+                          ]}
+                        />
+                      ),
+                    )}
                   </View>
-                  <Text style={styles.barLabel}>{bar.day}</Text>
+                  <Text style={styles.barLabel}>{period.label}</Text>
                 </View>
               ))}
             </View>
@@ -440,7 +397,7 @@ const styles = StyleSheet.create({
   chartLabel: {
     color: "#64748b",
     fontSize: 11,
-    width: 32,
+    width: 44,
   },
   trendBars: {
     flexDirection: "row",
@@ -449,8 +406,9 @@ const styles = StyleSheet.create({
     height: 100,
     flex: 1,
   },
+  trendColumn: { flex: 1 },
+  barValue: { color: "#475569", fontSize: 11, textAlign: "center" },
   trendBar: {
-    flex: 1,
     borderRadius: 2,
   },
   chartSubtitle: {
@@ -473,6 +431,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 120,
     flexDirection: "column",
+    justifyContent: "flex-end",
     borderRadius: 2,
     overflow: "hidden",
   },
