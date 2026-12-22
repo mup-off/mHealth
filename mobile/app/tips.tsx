@@ -5,7 +5,7 @@ import { API_ENDPOINTS } from "../src/config/api";
 import { Language, strings } from "../src/i18n";
 
 type Tip = { id: string; weekNumber: number; category: keyof ReturnType<typeof strings>; title: string; content: string };
-const categories = ["nutrition", "wellbeing", "appointments", "warning_signs"] as const;
+const categories = ["baby_development", "nutrition", "wellbeing", "appointments", "warning_signs"] as const;
 
 export default function TipsScreen() {
   const params = useLocalSearchParams<{ week?: string }>();

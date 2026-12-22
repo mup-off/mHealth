@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
-import DateTimePicker, {
-  DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
 import {
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,7 +10,7 @@ import {
 } from "react-native";
 import { authenticatedFetch } from "../src/api";
 import { API_ENDPOINTS } from "../src/config/api";
-import { authStorage } from "../src/auth/storage";
+import { DateField } from "../src/DateField";
 
 type Mother = { id: string; fullName: string; phone: string };
 type Appointment = {
@@ -75,17 +71,6 @@ export default function WorkerScreen() {
     (appointment) =>
       appointment.status !== "completed" && appointment.status !== "cancelled",
   );
-
-  function handleDateChange(event: DateTimePickerEvent, date?: Date) {
-    if (event.type === "set" && date) setScheduledAt(date.toISOString());
-  }
-
-  function webDateValue() {
-    if (!scheduledAt) return "";
-    const date = new Date(scheduledAt);
-    const pad = (value: number) => String(value).padStart(2, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  }
 
   async function schedule() {
     if (!selectedMother) return;
@@ -267,26 +252,13 @@ export default function WorkerScreen() {
 
           <Text style={styles.formTitle}>New appointment</Text>
           <Text style={styles.label}>Date and time</Text>
-          {Platform.OS === "web" ? (
-            <input
-              aria-label="Appointment date and time"
-              type="datetime-local"
-              value={webDateValue()}
-              onChange={(event) =>
-                setScheduledAt(
-                  new Date(event.currentTarget.value).toISOString(),
-                )
-              }
-              style={webDateInputStyle}
-            />
-          ) : (
-            <DateTimePicker
-              value={scheduledAt ? new Date(scheduledAt) : new Date()}
-              mode="datetime"
-              minimumDate={new Date()}
-              onChange={handleDateChange}
-            />
-          )}
+          <DateField
+            label="Appointment date and time"
+            mode="datetime"
+            value={scheduledAt ? new Date(scheduledAt) : null}
+            minimumDate={new Date()}
+            onChange={(date) => setScheduledAt(date.toISOString())}
+          />
           <TextInput
             style={styles.input}
             placeholder="Visit purpose"
@@ -331,8 +303,18 @@ export default function WorkerScreen() {
                 <Text style={[styles.status, getStatusColor(appointment.status)]}>
                   {getStatusLabel(appointment.status)}
                 </Text>
-                {availableActions.length > 0 && (
+                {appointment.status !== "cancelled" && (
                   <View style={styles.actions}>
+                    <Pressable
+                      onPress={() =>
+                        router.push({
+                          pathname: "/appointment",
+                          params: { id: appointment.id },
+                        })
+                      }
+                    >
+                      <Text style={styles.action}>Record visit</Text>
+                    </Pressable>
                     {availableActions.includes("confirmed") && (
                       <Pressable
                         onPress={() => updateStatus(appointment.id, "confirmed")}
@@ -364,15 +346,6 @@ export default function WorkerScreen() {
   );
 }
 
-const webDateInputStyle = {
-  boxSizing: "border-box" as const,
-  width: "100%",
-  backgroundColor: "#fff",
-  border: "1px solid #cbded9",
-  padding: 13,
-  marginBottom: 6,
-  fontSize: 15,
-};
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,

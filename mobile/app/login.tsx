@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Animated, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { API_ENDPOINTS } from "../src/config/api";
+import { homeRouteFor } from "../src/auth/session";
 import { authStorage } from "../src/auth/storage";
 
 export default function LoginScreen() {
@@ -26,7 +27,7 @@ export default function LoginScreen() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Unable to sign in");
       await authStorage.setToken(data.token);
-      router.replace("/home");
+      router.replace(homeRouteFor(data.user?.role));
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to sign in"); }
     finally { setLoading(false); }
   }
